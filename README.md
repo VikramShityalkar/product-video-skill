@@ -1,6 +1,6 @@
 # Product video skill
 
-A skill for Claude Code, and possibly [other AI coding tools](#other-ai-coding-tools-not-tested), that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
+A skill for Claude Code, Google Antigravity and possibly [other AI coding tools](#other-ai-coding-tools) that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
 
 ![A storyboard made by the skill](docs/storyboard.jpg)
 
@@ -61,13 +61,14 @@ python scripts/setup.py install
 
 To keep the tools on another drive, put that folder's path in a file named `home.txt` beside `SKILL.md`.
 
-## Other AI coding tools (not tested)
+## Other AI coding tools
 
-The skill has only been used with Claude Code. It is a standard `SKILL.md` folder with Python and Node scripts, so other tools that read this format should be able to load it. **None of the tools below has been tested with it.** The paths come from their own documentation.
+The skill was built with Claude Code. It has also made one complete video in Google Antigravity. It is a standard `SKILL.md` folder with Python and Node scripts, so other tools that read this format should be able to load it, but **those marked "No" have not been tested**. Their paths come from their own documentation.
 
 | Tool | Where to put the skill | Tested |
 |---|---|---|
 | Claude Code | `~/.claude/skills/product-video` | Yes |
+| [Google Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills/product-video` | Yes, one video |
 | [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `~/.agents/skills/product-video`, or use the command below | No |
 | [OpenAI Codex CLI](https://developers.openai.com/codex/skills) | `~/.agents/skills/product-video` | No |
 | [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `~/.agents/skills/product-video` | No |
@@ -94,7 +95,7 @@ Use a demo account with sample data. Filming clicks and saves things in the app.
 
 ## Good to know
 
-- Tested with Claude Code on Windows 11 only. macOS and Linux are untested.
+- Tested on Windows 11 only, with Claude Code and, for one video, Google Antigravity. macOS and Linux are untested.
 - The voice is made on your own computer, so the script is not sent to a voice service. The AI assistant you use does read the script and the screens.
 - `work/` can hold saved sign-ins. Delete them when you finish, and never share that folder.
 - `work/`, `screens/` and the videos are kept out of git by default.
