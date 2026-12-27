@@ -69,19 +69,12 @@ The skill was built with Claude Code. It has also made one complete video in Goo
 |---|---|---|
 | Claude Code | `~/.claude/skills/product-video` | Yes |
 | [Google Antigravity](https://antigravity.google/docs/skills) | `~/.gemini/config/skills/product-video` | Yes, one video |
-| [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `~/.agents/skills/product-video`, or use the command below | No |
 | [OpenAI Codex CLI](https://developers.openai.com/codex/skills) | `~/.agents/skills/product-video` | No |
 | [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `~/.agents/skills/product-video` | No |
 | [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills/product-video` | No |
 | [OpenCode](https://opencode.ai/docs/skills) | `~/.agents/skills/product-video` | No |
 
 `~` is your home folder; on Windows, `%USERPROFILE%`. Clone the repository there, then restart the tool.
-
-For Gemini CLI you can also run:
-
-```
-gemini skills install https://github.com/VikramShityalkar/product-video-skill.git
-```
 
 The tool must be able to run commands on your computer and look at pictures. When you try a new one, check that it really stops and waits for your approval of the script and the storyboard. If it works, or doesn't, please open an issue and say which tool you used.
 
