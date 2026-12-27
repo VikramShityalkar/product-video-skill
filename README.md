@@ -79,3 +79,7 @@ Use a demo account with sample data. Filming clicks and saves things in the app.
 ## Built with
 
 [Kokoro](https://github.com/thewh1teagle/kokoro-onnx) for the voice, [Playwright](https://playwright.dev) for the browser and [FFmpeg](https://ffmpeg.org) for the video. They are downloaded separately and have their own licences.
+
+## Licence
+
+[MIT](LICENSE). You may use, change and share it, including commercially, as long as you keep the copyright notice.
