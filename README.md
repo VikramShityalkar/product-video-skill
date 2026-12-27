@@ -1,6 +1,6 @@
 # Product video skill
 
-A skill for Claude Code that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
+A skill for Claude Code, and possibly [other AI coding tools](#other-ai-coding-tools-not-tested), that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
 
 ![Storyboard made from the example app](docs/storyboard.jpg)
 
@@ -52,7 +52,7 @@ macOS or Linux:
 git clone https://github.com/VikramShityalkar/product-video-skill.git ~/.claude/skills/product-video
 ```
 
-The first time, the skill needs voice and video tools: about 500 MB to download and 600 MB on disk. Claude asks before downloading. To see what is missing, or install it yourself, run these in the skill's folder:
+The first time, the skill needs voice and video tools: about 500 MB to download and 600 MB on disk. The skill tells the assistant to ask before downloading. To see what is missing, or install it yourself, run these in the skill's folder:
 
 ```
 python scripts/setup.py check
@@ -60,6 +60,29 @@ python scripts/setup.py install
 ```
 
 To keep the tools on another drive, put that folder's path in a file named `home.txt` beside `SKILL.md`.
+
+## Other AI coding tools (not tested)
+
+The skill has only been used with Claude Code. It is a standard `SKILL.md` folder with Python and Node scripts, so other tools that read this format should be able to load it. **None of the tools below has been tested with it.** The paths come from their own documentation.
+
+| Tool | Where to put the skill | Tested |
+|---|---|---|
+| Claude Code | `~/.claude/skills/product-video` | Yes |
+| [Gemini CLI](https://geminicli.com/docs/cli/using-agent-skills/) | `~/.agents/skills/product-video`, or use the command below | No |
+| [OpenAI Codex CLI](https://developers.openai.com/codex/skills) | `~/.agents/skills/product-video` | No |
+| [GitHub Copilot CLI](https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/add-skills) | `~/.agents/skills/product-video` | No |
+| [Cursor](https://cursor.com/docs/skills) | `~/.agents/skills/product-video` | No |
+| [OpenCode](https://opencode.ai/docs/skills) | `~/.agents/skills/product-video` | No |
+
+`~` is your home folder; on Windows, `%USERPROFILE%`. Clone the repository there, then restart the tool.
+
+For Gemini CLI you can also run:
+
+```
+gemini skills install https://github.com/VikramShityalkar/product-video-skill.git
+```
+
+The tool must be able to run commands on your computer and look at pictures. When you try a new one, check that it really stops and waits for your approval of the script and the storyboard. If it works, or doesn't, please open an issue and say which tool you used.
 
 ## Use
 
@@ -71,8 +94,8 @@ Use a demo account with sample data. Filming clicks and saves things in the app.
 
 ## Good to know
 
-- Tested on Windows 11 only. macOS and Linux are untested.
-- The voice is made on your own computer, so the script is not sent to a voice service. Claude itself does read the script and the screens.
+- Tested with Claude Code on Windows 11 only. macOS and Linux are untested.
+- The voice is made on your own computer, so the script is not sent to a voice service. The AI assistant you use does read the script and the screens.
 - `work/` can hold saved sign-ins. Delete them when you finish, and never share that folder.
 - `work/`, `screens/` and the videos are kept out of git by default.
 - Claude cannot hear the result. Listen to each video before you send it out.
