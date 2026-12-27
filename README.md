@@ -1,0 +1,81 @@
+# Product video skill
+
+A skill for Claude Code that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
+
+![Storyboard made from the example app](docs/storyboard.jpg)
+
+*Storyboard from the small made-up app in [`assets/example`](assets/example).*
+
+## What you get
+
+- One short video for each type of user, usually 60 to 100 seconds
+- Real screens from the running app, with zooms, highlights and "what you do / what you get" panels
+- A natural voice, quiet music and subtitles
+- A second version without the voice, so a person can narrate it
+
+It works from a web address and a login. It does not need the app's code or documentation. Desktop and mobile apps can be done from screenshots.
+
+## How it works
+
+| Stage | What happens | Your part |
+|---|---|---|
+| 1. Learn | Claude explores the app and writes a brief | Answer its questions |
+| 2. Script | You get a table of what is on screen and what the voice says | **Correct or approve** |
+| 3. Film | The screens are captured and the voice is recorded | |
+| 4. Storyboard | You get a picture of every step and a voice sample | **Correct or approve** |
+| 5. Final | The videos are rendered and checked | Listen before sharing |
+
+The build script refuses to record or render without the matching approval. If the script or pictures change later, the approval is cancelled.
+
+Each product gets its own folder:
+
+```
+script/    the brief and the script
+screens/   captures, storyboards and the voice sample
+final/     finished videos and subtitles
+work/      sign-ins and temporary files; keep this private
+```
+
+## Install
+
+You need [Claude Code](https://claude.com/claude-code), Python 3.10 or newer, Node.js, and Microsoft Edge or Google Chrome.
+
+Windows (PowerShell):
+
+```powershell
+git clone https://github.com/VikramShityalkar/product-video-skill.git "$env:USERPROFILE\.claude\skills\product-video"
+```
+
+macOS or Linux:
+
+```bash
+git clone https://github.com/VikramShityalkar/product-video-skill.git ~/.claude/skills/product-video
+```
+
+The first time, the skill needs voice and video tools: about 500 MB to download and 600 MB on disk. Claude asks before downloading. To see what is missing, or install it yourself, run these in the skill's folder:
+
+```
+python scripts/setup.py check
+python scripts/setup.py install
+```
+
+To keep the tools on another drive, put that folder's path in a file named `home.txt` beside `SKILL.md`.
+
+## Use
+
+Ask Claude in your own words, or type `/product-video`:
+
+> Make product videos of https://demo.example.com for new customers and for admins.
+
+Use a demo account with sample data. Filming clicks and saves things in the app.
+
+## Good to know
+
+- Tested on Windows 11 only. macOS and Linux are untested.
+- The voice is made on your own computer, so the script is not sent to a voice service. Claude itself does read the script and the screens.
+- `work/` can hold saved sign-ins. Delete them when you finish, and never share that folder.
+- Claude cannot hear the result. Listen to each video before you send it out.
+
+## Built with
+
+[Kokoro](https://github.com/thewh1teagle/kokoro-onnx) for the voice, [Playwright](https://playwright.dev) for the browser and [FFmpeg](https://ffmpeg.org) for the video. They are downloaded separately and have their own licences.

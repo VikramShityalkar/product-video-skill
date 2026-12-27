@@ -1,0 +1,48 @@
+<!doctype html><meta charset=utf8><style>
+:root{--accent:#ff9d2e;--on-accent:#1b1200;--bg1:#081426;--bg2:#102a54;--glow:#24509c}
+*{box-sizing:border-box;margin:0}body{width:1920px;height:1080px;overflow:hidden;font-family:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Noto Sans",sans-serif;color:#fff}
+.abs{position:absolute}#bg{inset:0;background:radial-gradient(900px 700px at 82% 12%,var(--glow) 0,transparent 70%),linear-gradient(150deg,var(--bg1),var(--bg2))}
+#brand{left:72px;top:54px;display:flex;align-items:center;gap:16px;font-weight:650;font-size:28px}#brand img{height:48px}.logo{min-width:48px;height:48px;padding:0 8px;border-radius:13px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:20px;font-weight:750}
+#foot{left:72px;bottom:38px;width:500px;font-size:17px;line-height:1.4;color:rgba(255,255,255,.6)}
+.side{left:72px;top:0;width:500px;height:1080px;display:flex;flex-direction:column;justify-content:center}
+.tag{align-self:flex-start;background:var(--accent);color:var(--on-accent);font-weight:700;font-size:23px;padding:8px 18px;border-radius:99px;margin-bottom:26px}
+.side h1{font-size:58px;line-height:1.08;letter-spacing:-1.5px;font-weight:700;margin-bottom:38px}
+.box{border-radius:18px;padding:20px 24px;margin-bottom:18px;background:rgba(255,255,255,.1)}.box b{display:block;font-size:19px;margin-bottom:6px;color:rgba(255,255,255,.7)}.box p{font-size:28px;line-height:1.3}.box.g{background:rgba(31,184,120,.24)}.box.g b{color:#7ff0bd}
+.li{display:flex;gap:16px;font-size:31px;line-height:1.28;margin-bottom:22px}.li i{flex:none;width:36px;height:36px;border-radius:50%;background:#1fb878;display:grid;place-items:center;font-style:normal;font-size:21px;font-weight:800;margin-top:2px}
+.win{left:624px;top:146px;width:1240px;height:775px;border-radius:18px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.18);background:#f4f6fa}.win img{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
+.hl{border:4px solid var(--accent);border-radius:14px;box-shadow:0 0 0 3000px rgba(8,16,30,.42);z-index:50}.cur{z-index:60;overflow:visible}
+.call{left:624px;width:1240px;top:882px;text-align:center;z-index:90}.call span{display:inline-block;background:var(--accent);color:var(--on-accent);font-size:42px;font-weight:750;letter-spacing:-.5px;padding:12px 34px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.card{inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 200px}.card h1{font-size:100px;line-height:1.06;letter-spacing:-3px;font-weight:720;max-width:1500px;text-wrap:balance}.card .t{font-size:32px;color:var(--accent);font-weight:650;margin-bottom:28px}.card .s{font-size:36px;color:rgba(255,255,255,.78);margin-top:34px;max-width:1300px;line-height:1.4;text-wrap:balance}
+.rl{margin-top:50px;text-align:left}.rl .li{font-size:42px;margin-bottom:28px;align-items:center}.rl .li i{width:48px;height:48px;font-size:27px;margin:0}
+.cols{display:flex;gap:36px;margin-top:56px;text-align:left}.col{background:rgba(255,255,255,.1);border-radius:24px;padding:36px 40px;width:660px}.col h3{font-size:36px;margin-bottom:16px;color:var(--accent)}.col p{font-size:30px;line-height:1.35}.col .li{font-size:29px;margin-bottom:16px}
+</style><div id=bg class=abs></div><div id=stage></div><div id=brand class=abs></div><div id=foot class=abs></div>
+<script>
+const W=1240,H=775,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eo=x=>1-Math.pow(1-cl(x),3),mix=(a,b,k)=>a+(b-a)*k,$=q=>document.querySelector(q)
+const X=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
+let D
+// which part of the 1440x900 screen to frame: [left, top, zoom]
+const camOf=c=>{const min=W/1440;if(!c)return[0,0,min];const p=26,[x,y,w,h]=[c[0]-p,c[1]-p,c[2]+2*p,c[3]+2*p],z=cl(Math.min(W/w,H/h),min,1.75);return[cl(x+w/2-W/z/2,0,1440-W/z),cl(y+h/2-H/z/2,0,900-H/z),z]}
+const tick=(x,c)=>`<div class="li ${c}"><i>✓</i><span>${X(x)}</span></div>`
+async function init(d,shots,root){D=d;const B=d.brand,L=d.labels,r=document.documentElement.style
+ for(const[k,v]of Object.entries({accent:B.accent,'on-accent':B.onAccent,bg1:B.bg1,bg2:B.bg2,glow:B.glow}))if(v)r.setProperty('--'+k,v)
+ $('#brand').innerHTML=(B.logo?`<img src="${root}../${X(B.logo)}">`:`<div class=logo>${X(B.initials||(B.name||'').slice(0,2))}</div>`)+X(B.name);$('#foot').textContent=B.footer||''
+ for(const s of D.scenes){const e=s.el=document.createElement('div');e.className='abs';e.style.inset=0;const items=s.items||[]
+  if(s.kind==='app'){s.sh=shots[s.id].map((x,i)=>{const k=Math.floor(x.at),q=s.sent[k];return{...x,t:i?q[0]+(x.at-k)*(q[1]-q[0])-.25:s.t0-1,c:camOf(x.cam)}})
+   e.innerHTML=`<div class="abs side">${s.tag?`<div class="tag r">${X(s.tag)}</div>`:''}<h1 class=r>${X(s.head)}</h1>${s.do?`<div class="box r"><b>${X(L.do||'What you do')}</b><p>${X(s.do)}</p></div>`:''}${s.get?`<div class="box g r"><b>${X(L.get||'What you get')}</b><p>${X(s.get)}</p></div>`:''}${items.map(x=>tick(x,'b')).join('')}</div><div class="abs win">${s.sh.map(x=>`<img src="${root}${x.img}">`).join('')}<div class="abs hl"></div><svg class="abs cur" width=46 height=46 viewBox="0 0 24 24"><circle class=rp cx=5 cy=3 r=0 fill="var(--accent)"/><path d="M4 2l15 11.5-6.7 1L9 21z" fill=#fff stroke=#111 stroke-width=1.3 /></svg></div><div class="abs call"></div>`}
+  else e.innerHTML=`<div class="abs card">${s.tag?`<div class="t r">${X(s.tag)}</div>`:''}<h1 class=r>${X(s.head)}</h1>${s.sub?`<div class="s r">${X(s.sub)}</div>`:''}${items.length?`<div class=rl>${items.map(x=>tick(x,'b')).join('')}</div>`:''}${s.columns?`<div class=cols>${s.columns.map(c=>`<div class="col b"><h3>${X(c.title)}</h3>${c.text?`<p>${X(c.text)}</p>`:''}${(c.items||[]).map(x=>tick(x,'')).join('')}</div>`).join('')}</div>`:''}</div>`
+  $('#stage').appendChild(e)}
+ await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready}
+// Draws the exact picture for time t, and returns a signature so unchanged frames can be reused
+function draw(t){D.scenes.forEach((s,n)=>{const e=s.el,last=n===D.scenes.length-1,a=t-s.t0,b=s.t1-t,vis=(a>=0||!n)&&(b>0||last);e.style.display=vis?'':'none';if(!vis)return
+  e.style.opacity=(!n&&a<0?1:cl(a/.35))*(last?cl((D.total-t)/.7):cl(b/.3))
+  e.querySelectorAll('.r').forEach((x,i)=>{const k=eo((a-.05-i*.13)/.6);x.style.opacity=k;x.style.transform=`translateY(${(1-k)*34}px)`})
+  const bl=e.querySelectorAll('.b'),off=s.itemsFrom??(s.sent.length>bl.length?1:0);bl.forEach((x,i)=>{const k=eo((t-s.sent[Math.min(i+off,s.sent.length-1)][0]+.15)/.5);x.style.opacity=k;x.style.transform=`translateX(${(1-k)*-30}px)`})
+  if(s.kind!=='app')return
+  const h=s.sh;let i=0;while(i+1<h.length&&t>=h[i+1].t)i++;const c=h[i],p=h[i-1],t0=i?c.t:s.t0+.3,u=t-t0,pc=p?p.c:camOf()
+  const cb=e.querySelector('.call'),q=c.call?(p&&p.call===c.call?1:eo((u-.8)/.45)):0;if(c.call&&cb.textContent!==c.call)cb.innerHTML=`<span>${X(c.call)}</span>`;cb.style.opacity=q;cb.style.transform=`translateY(${(1-q)*24}px)`
+  const k=ez(u/.95),z=pc.map((v,j)=>mix(v,c.c[j],k)),pos=(x,y)=>[(x-z[0])*z[2],(y-z[1])*z[2]]
+  e.querySelectorAll('img').forEach((x,j)=>{x.style.opacity=j===i?(i?cl(u/.4):1):j===i-1?1:0;x.style.zIndex=j;x.style.transform=`scale(${z[2]}) translate(${-z[0]}px,${-z[1]}px)`})
+  const R=e.querySelector('.hl').style;if(c.hl){const[x,y]=pos(c.hl[0],c.hl[1]);Object.assign(R,{left:x-8+'px',top:y-8+'px',width:c.hl[2]*z[2]+16+'px',height:c.hl[3]*z[2]+16+'px',opacity:eo((u-.65)/.4)})}else R.opacity=0
+  const C=e.querySelector('.cur'),rp=C.querySelector('.rp');if(c.cur){const g=v=>v?[v[0]+Math.min(v[2]*.6,190),v[1]+v[3]*.6]:[1300,820],A=g(p&&p.cur),Q=g(c.cur),m=ez(u),[x,y]=pos(mix(A[0],Q[0],m),mix(A[1],Q[1],m));C.style.opacity=!i||p.cur?1:cl(u/.3);C.style.left=x+'px';C.style.top=y+'px';const w=(u-1.05)/.5;rp.setAttribute('r',c.click&&w>0&&w<1?3+w*11:0);rp.setAttribute('opacity',cl(1-w))}else C.style.opacity=0
+ });return[...document.querySelectorAll('#stage *')].map(x=>x.style.cssText+(x.classList.contains('rp')?x.getAttribute('r'):'')).join()}
+</script>

@@ -1,0 +1,9 @@
+# where the tools are on this computer
+home.txt
+__pycache__/
+*.pyc
+# product folders, sign-ins and videos never belong here
+work/
+*.mp4
+.env
+auth-*.json
