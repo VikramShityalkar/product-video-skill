@@ -74,7 +74,7 @@ Fix what you find before showing anyone.
 
 **6. Render, and check the result line.** It reports length, loudness and peak, and marks problems `BAD`. Look at a few frames from the finished file too. Run long renders in the background.
 
-**7. Hand over.** Send the videos from `final/`. Be honest that you cannot hear: ask the user to listen to one in full before sending any out, and mention the accent. Offer the no-voice version and `script.md` if they would rather use their own voice. `new` keeps `.mp4` files and `work/` out of git. Delete saved sign-ins and passwords from `work/`.
+**7. Hand over.** Send the videos from `final/`. Be honest that you cannot hear: ask the user to listen to one in full before sending any out, and mention the accent. Offer the no-voice version and `script.md` if they would rather use their own voice. `new` keeps `.mp4` files, `screens/` and `work/` out of git, because the screens can show private data; in a folder made another way, add those lines to `.gitignore` yourself. Delete saved sign-ins and passwords from `work/`.
 
 ## Voice
 

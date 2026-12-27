@@ -8,7 +8,7 @@ import setup
 HERE = Path(__file__).parent; proj = Path(sys.argv[1]).resolve(); cmd = sys.argv[2]
 for d in ("work", "script", "screens", "final") if cmd == "new" else ("work",): (proj / d).mkdir(parents=True, exist_ok=True)
 if cmd == "new":
-    if not (proj / ".gitignore").exists(): (proj / ".gitignore").write_text("work/\n*.mp4\n", "utf8")
+    if not (proj / ".gitignore").exists(): (proj / ".gitignore").write_text("# screens can show private data, and work holds sign-ins\nwork/\nscreens/\n*.mp4\n", "utf8")
     sys.exit(print("Ready:", proj))
 if cmd in ("login", "map"): sys.exit(subprocess.run(["node", str(HERE / "explore.js"), cmd, str(proj), *sys.argv[3:]]).returncode)      # no project.json needed yet
 P = json.loads((proj / "project.json").read_text("utf8")); W = proj / "work"; W.mkdir(exist_ok=True); OUT = proj / ("output" if (proj / "output").exists() else "final")      # older projects used "output"

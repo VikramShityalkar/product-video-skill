@@ -4,6 +4,7 @@ __pycache__/
 *.pyc
 # product folders, sign-ins and videos never belong here
 work/
+screens/
 *.mp4
 .env
 auth-*.json

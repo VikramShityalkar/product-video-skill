@@ -1,9 +1,9 @@
 {
-  "brand": { "name": "Bookly", "initials": "B", "accent": "#ffd166", "onAccent": "#2a1600", "bg1": "#1d0b28", "bg2": "#4a1d5f", "glow": "#8b3fa8", "footer": "Names shown are invented samples." },
+  "brand": { "name": "Demo Salon", "initials": "DS", "accent": "#ffd166", "onAccent": "#2a1600", "bg1": "#1d0b28", "bg2": "#4a1d5f", "glow": "#8b3fa8", "footer": "Names shown are invented samples." },
   "voice": { "name": "af_heart", "speed": 1.0, "lang": "en-us" },
-  "pronounce": [["Bookly", "Book lee"]],
+  "pronounce": [],
   "videos": [
-    { "id": "1-reception", "title": "Bookly for reception staff", "for": "Reception staff", "scenes": [
+    { "id": "1-reception", "title": "Demo Salon for reception staff", "for": "Reception staff", "scenes": [
       { "id": "r1", "kind": "card", "tag": "For reception", "head": "A full day, without the phone calls.", "sub": "Book once. The reminder takes care of itself.", "say": ["Here is how to book a customer in a few seconds."] },
       { "id": "r2", "kind": "app", "tag": "Step 1", "head": "Book the customer", "show": "The booking form, then today's list", "do": "Type the name and press Book.", "get": "A confirmed place in today's list.", "say": ["Type the customer's name, and press Book.", "They appear in today's list straight away."] },
       { "id": "r3", "kind": "list", "tag": "What you get", "head": "Less chasing.", "items": ["Every booking in one list", "A reminder for every customer"], "say": ["So, what do you get?", "Every booking in one list.", "And a reminder for every customer."] },
