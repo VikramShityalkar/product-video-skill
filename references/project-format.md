@@ -24,12 +24,35 @@ Items and columns appear one by one with the sentences. If there are more senten
 
 Keep `head` under about 25 characters for `app` scenes, and `do` / `get` to one short sentence.
 
+Skeleton, with every `<...>` to be replaced by the user's own product:
+
+```json
+{
+  "brand": { "name": "<Product>", "initials": "<P>", "accent": "#ffbe3b", "onAccent": "#1b1200", "bg1": "#0c1222", "bg2": "#182a4a", "glow": "#2f6fb0", "footer": "<Sample data note>" },
+  "voice": { "name": "af_heart", "speed": 1.0, "lang": "en-us" },
+  "pronounce": [],
+  "videos": [
+    { "id": "1-<audience>", "title": "<Product> for <audience>", "for": "<Audience>", "scenes": [
+      { "id": "a1", "kind": "card", "tag": "For <audience>", "head": "<Their problem, as a question>", "sub": "<One line>", "say": ["<Sentence>"] },
+      { "id": "a2", "kind": "app", "tag": "Step 1", "head": "<The step>", "show": "<Which screen>", "do": "<What you do>", "get": "<What you get>", "say": ["<Before the click>", "<The result>"] },
+      { "id": "a3", "kind": "list", "tag": "What you get", "head": "<The outcome>", "items": ["<Benefit>", "<Benefit>"], "say": ["So, what do you get?", "<Benefit>", "<Benefit>"] }
+    ] }
+  ]
+}
+```
+
 ## capture.js
 
 ```js
 const { capture } = require(process.env.PRODUCT_VIDEO_LIB)
 capture({ dir: __dirname, base: 'http://localhost:3000', sessions: {
-  buyer: async (x) => { /* x.page is a Playwright page */ },
+  buyer: async (x) => {
+    const p = x.page, name = p.getByLabel('<Field>'), save = p.getByRole('button', { name: '<Button>' })   // a Playwright page
+    await x.go('/<path>'); await name.fill('<Invented name>')
+    await x.shot('a2', 0, { hl: [name, save], cam: [name, save], cur: save, click: true })
+    await save.click(); await x.must('<Text that proves it worked>')
+    await x.shot('a2', 1, { hl: p.getByText('<Result>'), call: '<Key result>' })
+  },
   admin: async (x) => { },
 } })
 ```

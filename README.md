@@ -2,9 +2,9 @@
 
 A skill for Claude Code, and possibly [other AI coding tools](#other-ai-coding-tools-not-tested), that turns a web app into short, narrated product videos. You approve the script, then the pictures and voice, before anything is rendered.
 
-![Storyboard made from the example app](docs/storyboard.jpg)
+![A storyboard made by the skill](docs/storyboard.jpg)
 
-*Storyboard from the small made-up app in [`assets/example`](assets/example).*
+*Part of a storyboard, made from a small made-up booking app.*
 
 ## What you get
 

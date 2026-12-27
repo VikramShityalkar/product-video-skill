@@ -27,7 +27,7 @@ One folder per product holds everything. Agree with the user where it goes (thei
   project.json, capture.js
 ```
 
-Read `references/project-format.md` before writing the last two; `assets/example/` is a small complete project to copy.
+Read `references/project-format.md` before writing the last two; it has a skeleton of each. The video is always about the user's own product: don't build a sample app or a practice video unless they ask for one.
 
 `python scripts/build.py <project> <command> [video id ...]`
 
