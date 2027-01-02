@@ -11,38 +11,50 @@
 .li{display:flex;gap:16px;font-size:31px;line-height:1.28;margin-bottom:22px}.li i{flex:none;width:36px;height:36px;border-radius:50%;background:#1fb878;display:grid;place-items:center;font-style:normal;font-size:21px;font-weight:800;margin-top:2px}
 .win{left:624px;top:146px;width:1240px;height:775px;border-radius:18px;overflow:hidden;box-shadow:0 40px 100px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.18);background:#f4f6fa}.win img{position:absolute;left:0;top:0;width:1440px;height:900px;transform-origin:0 0}
 .hl{border:4px solid var(--accent);border-radius:14px;box-shadow:0 0 0 3000px rgba(8,16,30,.42);z-index:50}.cur{z-index:60;overflow:visible}
+.win.ph{border-radius:40px;box-shadow:0 0 0 12px #0b0d12,0 0 0 14px rgba(255,255,255,.28),0 40px 100px rgba(0,0,0,.5);background:#000}.dot{width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.3);border:5px solid var(--accent);box-shadow:0 2px 14px rgba(0,0,0,.5);z-index:60;opacity:0}
 .call{left:624px;width:1240px;top:882px;text-align:center;z-index:90}.call span{display:inline-block;background:var(--accent);color:var(--on-accent);font-size:42px;font-weight:750;letter-spacing:-.5px;padding:12px 34px;border-radius:18px;box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.call.beside{text-align:left}.call.beside span{font-size:36px;line-height:1.15;padding:16px 24px}
 .card{inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:0 200px}.card h1{font-size:100px;line-height:1.06;letter-spacing:-3px;font-weight:720;max-width:1500px;text-wrap:balance}.card .t{font-size:32px;color:var(--accent);font-weight:650;margin-bottom:28px}.card .s{font-size:36px;color:rgba(255,255,255,.78);margin-top:34px;max-width:1300px;line-height:1.4;text-wrap:balance}
 .rl{margin-top:50px;text-align:left}.rl .li{font-size:42px;margin-bottom:28px;align-items:center}.rl .li i{width:48px;height:48px;font-size:27px;margin:0}
 .cols{display:flex;gap:36px;margin-top:56px;text-align:left}.col{background:rgba(255,255,255,.1);border-radius:24px;padding:36px 40px;width:660px}.col h3{font-size:36px;margin-bottom:16px;color:var(--accent)}.col p{font-size:30px;line-height:1.35}.col .li{font-size:29px;margin-bottom:16px}
 </style><div id=bg class=abs></div><div id=stage></div><div id=brand class=abs></div><div id=foot class=abs></div>
 <script>
-const W=1240,H=775,cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eo=x=>1-Math.pow(1-cl(x),3),mix=(a,b,k)=>a+(b-a)*k,$=q=>document.querySelector(q)
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ez=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2},eo=x=>1-Math.pow(1-cl(x),3),mix=(a,b,k)=>a+(b-a)*k,$=q=>document.querySelector(q)
 const X=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c])
 let D
-// which part of the 1440x900 screen to frame: [left, top, zoom]
-const camOf=c=>{const min=W/1440;if(!c)return[0,0,min];const p=26,[x,y,w,h]=[c[0]-p,c[1]-p,c[2]+2*p,c[3]+2*p],z=cl(Math.min(W/w,H/h),min,1.75);return[cl(x+w/2-W/z/2,0,1440-W/z),cl(y+h/2-H/z/2,0,900-H/z),z]}
+// where the screen sits on the slide, its own size, and how far it may zoom. A phone keeps its shape
+const geo=f=>{if(!f.phone)return{L:624,T:146,W:1240,H:775,sw:1440,sh:900,max:1.75};const[sw,sh]=f.size,k=Math.min(1212/sw,870/sh),W=sw*k,H=sh*k;return{L:624+(1240-W)/2,T:540-H/2,W,H,sw,sh,max:k*2,phone:1}}
+// which part of the screen to frame: [left, top, zoom]
+const camOf=(c,{W,H,sw,sh,max})=>{const min=W/sw;if(!c)return[0,0,min];const p=26,[x,y,w,h]=[c[0]-p,c[1]-p,c[2]+2*p,c[3]+2*p],z=cl(Math.min(W/w,H/h),min,max);return[cl(x+w/2-W/z/2,0,sw-W/z),cl(y+h/2-H/z/2,0,sh-H/z),z]}
 const tick=(x,c)=>`<div class="li ${c}"><i>✓</i><span>${X(x)}</span></div>`
 async function init(d,shots,root){D=d;const B=d.brand,L=d.labels,r=document.documentElement.style
  for(const[k,v]of Object.entries({accent:B.accent,'on-accent':B.onAccent,bg1:B.bg1,bg2:B.bg2,glow:B.glow}))if(v)r.setProperty('--'+k,v)
  $('#brand').innerHTML=(B.logo?`<img src="${root}../${X(B.logo)}">`:`<div class=logo>${X(B.initials||(B.name||'').slice(0,2))}</div>`)+X(B.name);$('#foot').textContent=B.footer||''
  for(const s of D.scenes){const e=s.el=document.createElement('div');e.className='abs';e.style.inset=0;const items=s.items||[]
-  if(s.kind==='app'){s.sh=shots[s.id].map((x,i)=>{const k=Math.floor(x.at),q=s.sent[k];return{...x,t:i?q[0]+(x.at-k)*(q[1]-q[0])-.25:s.t0-1,c:camOf(x.cam)}})
-   e.innerHTML=`<div class="abs side">${s.tag?`<div class="tag r">${X(s.tag)}</div>`:''}<h1 class=r>${X(s.head)}</h1>${s.do?`<div class="box r"><b>${X(L.do||'What you do')}</b><p>${X(s.do)}</p></div>`:''}${s.get?`<div class="box g r"><b>${X(L.get||'What you get')}</b><p>${X(s.get)}</p></div>`:''}${items.map(x=>tick(x,'b')).join('')}</div><div class="abs win">${s.sh.map(x=>`<img src="${root}${x.img}">`).join('')}<div class="abs hl"></div><svg class="abs cur" width=46 height=46 viewBox="0 0 24 24"><circle class=rp cx=5 cy=3 r=0 fill="var(--accent)"/><path d="M4 2l15 11.5-6.7 1L9 21z" fill=#fff stroke=#111 stroke-width=1.3 /></svg></div><div class="abs call"></div>`}
+  if(s.kind==='app'){const g=s.g=geo(shots[s.id][0]),beside=g.phone&&g.W<700;s.sh=shots[s.id].map((x,i)=>{const k=Math.floor(x.at),q=s.sent[k];return{...x,t:i?q[0]+(x.at-k)*(q[1]-q[0])-.25:s.t0-1,c:camOf(x.cam,x.phone?{...g,sw:x.size[0],sh:x.size[1],max:g.W/x.size[0]*2}:g)}})
+   // a recording longer than its place in the scene plays a little faster; a shorter one holds its last picture
+   s.sh.forEach((x,i)=>{x.from=i?x.t:s.t0+.3;if(x.clip)x.rate=Math.max(1,x.clip.dur/((s.sh[i+1]?.t??s.t1)-x.from))})
+   e.innerHTML=`<div class="abs side">${s.tag?`<div class="tag r">${X(s.tag)}</div>`:''}<h1 class=r>${X(s.head)}</h1>${s.do?`<div class="box r"><b>${X(L.do||'What you do')}</b><p>${X(s.do)}</p></div>`:''}${s.get?`<div class="box g r"><b>${X(L.get||'What you get')}</b><p>${X(s.get)}</p></div>`:''}${items.map(x=>tick(x,'b')).join('')}</div><div class="abs win${g.phone?' ph':''}" style="left:${g.L}px;top:${g.T}px;width:${g.W}px;height:${g.H}px">${s.sh.map(x=>`<img src="${root}${x.img}"${x.phone?` style="width:${x.size[0]}px;height:${x.size[1]}px"`:''}>`).join('')}<div class="abs hl"></div><svg class="abs cur" width=46 height=46 viewBox="0 0 24 24"><circle class=rp cx=5 cy=3 r=0 fill="var(--accent)"/><path d="M4 2l15 11.5-6.7 1L9 21z" fill=#fff stroke=#111 stroke-width=1.3 /></svg><div class="abs dot"></div></div><div class="abs call${beside?' beside':''}" style="${beside?`left:${g.L+g.W+34}px;width:${1890-g.L-g.W-34}px;top:${g.T+g.H*.42}px`:`top:${g.T+g.H-39}px`}"></div>`}
   else e.innerHTML=`<div class="abs card">${s.tag?`<div class="t r">${X(s.tag)}</div>`:''}<h1 class=r>${X(s.head)}</h1>${s.sub?`<div class="s r">${X(s.sub)}</div>`:''}${items.length?`<div class=rl>${items.map(x=>tick(x,'b')).join('')}</div>`:''}${s.columns?`<div class=cols>${s.columns.map(c=>`<div class="col b"><h3>${X(c.title)}</h3>${c.text?`<p>${X(c.text)}</p>`:''}${(c.items||[]).map(x=>tick(x,'')).join('')}</div>`).join('')}</div>`:''}</div>`
   $('#stage').appendChild(e)}
- await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready}
+ await Promise.all([...document.images].map(i=>i.decode()));await document.fonts.ready;D.root=root}
 // Draws the exact picture for time t, and returns a signature so unchanged frames can be reused
-function draw(t){D.scenes.forEach((s,n)=>{const e=s.el,last=n===D.scenes.length-1,a=t-s.t0,b=s.t1-t,vis=(a>=0||!n)&&(b>0||last);e.style.display=vis?'':'none';if(!vis)return
+async function draw(t){const wait=[];D.scenes.forEach((s,n)=>{const e=s.el,last=n===D.scenes.length-1,a=t-s.t0,b=s.t1-t,vis=(a>=0||!n)&&(b>0||last);e.style.display=vis?'':'none';if(!vis)return
   e.style.opacity=(!n&&a<0?1:cl(a/.35))*(last?cl((D.total-t)/.7):cl(b/.3))
   e.querySelectorAll('.r').forEach((x,i)=>{const k=eo((a-.05-i*.13)/.6);x.style.opacity=k;x.style.transform=`translateY(${(1-k)*34}px)`})
   const bl=e.querySelectorAll('.b'),off=s.itemsFrom??(s.sent.length>bl.length?1:0);bl.forEach((x,i)=>{const k=eo((t-s.sent[Math.min(i+off,s.sent.length-1)][0]+.15)/.5);x.style.opacity=k;x.style.transform=`translateX(${(1-k)*-30}px)`})
   if(s.kind!=='app')return
-  const h=s.sh;let i=0;while(i+1<h.length&&t>=h[i+1].t)i++;const c=h[i],p=h[i-1],t0=i?c.t:s.t0+.3,u=t-t0,pc=p?p.c:camOf()
+  const h=s.sh;let i=0;while(i+1<h.length&&t>=h[i+1].t)i++;const c=h[i],p=h[i-1],t0=i?c.t:s.t0+.3,u=t-t0,pc=p?p.c:camOf(null,s.g)
   const cb=e.querySelector('.call'),q=c.call?(p&&p.call===c.call?1:eo((u-.8)/.45)):0;if(c.call&&cb.textContent!==c.call)cb.innerHTML=`<span>${X(c.call)}</span>`;cb.style.opacity=q;cb.style.transform=`translateY(${(1-q)*24}px)`
   const k=ez(u/.95),z=pc.map((v,j)=>mix(v,c.c[j],k)),pos=(x,y)=>[(x-z[0])*z[2],(y-z[1])*z[2]]
   e.querySelectorAll('img').forEach((x,j)=>{x.style.opacity=j===i?(i?cl(u/.4):1):j===i-1?1:0;x.style.zIndex=j;x.style.transform=`scale(${z[2]}) translate(${-z[0]}px,${-z[1]}px)`})
+  // recordings: show the picture for this moment
+  for(const j of[i-1,i]){const x=h[j];if(!x?.clip)continue;const f=`${D.root}${x.clip.dir}/${String(cl(Math.floor((t-x.from)*x.rate*x.clip.fps),0,x.clip.n-1)).padStart(5,'0')}.jpg`,m=e.querySelectorAll('.win img')[j];if(m.getAttribute('src')!==f){m.src=f;wait.push(m.decode())}}
   const R=e.querySelector('.hl').style;if(c.hl){const[x,y]=pos(c.hl[0],c.hl[1]);Object.assign(R,{left:x-8+'px',top:y-8+'px',width:c.hl[2]*z[2]+16+'px',height:c.hl[3]*z[2]+16+'px',opacity:eo((u-.65)/.4)})}else R.opacity=0
+  if(s.g.phone){const S=e.querySelector('.dot').style;let at,o=0,k=1;   // a fingertip instead of a mouse pointer
+   if(c.clip){const v=u*c.rate;for(const q of c.clip.touches){const d=(q.ms||0)/1000,w=v-q.t;if(w>-.35&&w<d+.3){const m=q.b?cl(w/(d||1)):0;at=q.b?[mix(q.a[0],q.b[0],m),mix(q.a[1],q.b[1],m)]:q.a;o=w<0?cl((w+.35)/.2):cl((d+.3-w)/.25);k=w<0?1.25-.35*cl((w+.35)/.35):.9}}}
+   else if(c.cur){const w=u-1.15;at=[c.cur[0]+c.cur[2]/2,c.cur[1]+c.cur[3]/2];o=cl((u-.6)/.3);k=c.click&&w>0&&w<.4?1-.3*Math.sin(w/.4*Math.PI):1}
+   if(at){const[x,y]=pos(...at);S.left=x+'px';S.top=y+'px'}S.opacity=o;S.transform=`scale(${k})`;e.querySelector('.cur').style.opacity=0;return}
   const C=e.querySelector('.cur'),rp=C.querySelector('.rp');if(c.cur){const g=v=>v?[v[0]+Math.min(v[2]*.6,190),v[1]+v[3]*.6]:[1300,820],A=g(p&&p.cur),Q=g(c.cur),m=ez(u),[x,y]=pos(mix(A[0],Q[0],m),mix(A[1],Q[1],m));C.style.opacity=!i||p.cur?1:cl(u/.3);C.style.left=x+'px';C.style.top=y+'px';const w=(u-1.05)/.5;rp.setAttribute('r',c.click&&w>0&&w<1?3+w*11:0);rp.setAttribute('opacity',cl(1-w))}else C.style.opacity=0
- });return[...document.querySelectorAll('#stage *')].map(x=>x.style.cssText+(x.classList.contains('rp')?x.getAttribute('r'):'')).join()}
+ });await Promise.all(wait);return[...document.querySelectorAll('#stage *')].map(x=>x.style.cssText+(x.tagName==='IMG'?x.getAttribute('src'):'')+(x.classList.contains('rp')?x.getAttribute('r'):'')).join()}
 </script>

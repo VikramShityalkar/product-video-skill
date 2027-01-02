@@ -43,6 +43,8 @@ Skeleton, with every `<...>` to be replaced by the user's own product:
 
 ## capture.js
 
+This is for web pages. For a phone, see `phone.md`.
+
 ```js
 const { capture } = require(process.env.PRODUCT_VIDEO_LIB)
 capture({ dir: __dirname, base: 'http://localhost:3000', sessions: {

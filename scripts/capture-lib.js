@@ -46,6 +46,7 @@ async function capture({ base = '', dir, sessions, auth = {}, mask = [], hide = 
     } catch (e) { bad++; errs.push('FAILED: ' + e.message.slice(0, 400)) }
     fs.writeFileSync(path.join(work, `shots-${name}.json`), JSON.stringify(shots)); console.log(`${name}: ${shots.length} shots`, errs.length ? errs : '')
   }))
-  await b.close(); process.exitCode = bad ? 1 : 0
+  await b.close(); if (bad) process.exitCode = 1
 }
-module.exports = { capture, launch, isLocal, HOME }
+const phone = (o) => require('./phone.js').phone(o) // Android phones; see references/phone.md
+module.exports = { capture, phone, launch, isLocal, HOME }

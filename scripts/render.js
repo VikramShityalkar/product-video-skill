@@ -9,7 +9,7 @@ const [proj, vid, mode, a, n] = process.argv.slice(2), work = path.resolve(proj,
   await p.evaluate(([d, s, u]) => init(d, s, u), [d, shots, pathToFileURL(work).href + '/'])
   const dir = path.join(work, mode === 'stills' ? 'stills' : 'frames', vid); fs.mkdirSync(dir, { recursive: true })
   const snap = (f, quality) => p.screenshot({ path: path.join(dir, f), type: 'jpeg', quality })
-  if (mode === 'stills') for (const [i, t] of a.split(',').entries()) { await p.evaluate((t) => { draw(t) }, +t); await snap(String(i).padStart(3, '0') + '.jpg', 85) }
+  if (mode === 'stills') for (const [i, t] of a.split(',').entries()) { await p.evaluate((t) => draw(t), +t); await snap(String(i).padStart(3, '0') + '.jpg', 85) }
   else {
     const N = Math.ceil(d.total * FPS), list = []; let last, f
     for (let i = Math.floor(N * a / n); i < Math.floor(N * (+a + 1) / n); i++) { const s = await p.evaluate((t) => draw(t), i / FPS); if (s !== last) { f = String(i).padStart(5, '0') + '.jpg'; await snap(f, 93); last = s } list.push(f) }   // unchanged pictures are reused

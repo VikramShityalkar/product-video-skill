@@ -1,11 +1,11 @@
 ---
 name: product-video
-description: Make polished, marketing-style explainer, demo, walkthrough or how-to videos of a web app or website, with a natural AI voice, zooms, highlights, step-by-step "what you do / what you get" panels, music and subtitles. Use whenever the user wants a product video, demo video, promo, pitch or stakeholder video, tutorial, onboarding or training video, a screen recording with narration, or a video explaining how different users (customer, admin, buyer, seller) use their product, and also when they say an earlier video was unclear, boring or robotic. Works with any app that opens in a browser, even with no access to its code or documentation, and with desktop or mobile apps from screenshots. Not for editing existing footage, filming people, or generating AI film clips.
+description: Make polished, marketing-style explainer, demo, walkthrough or how-to videos of a web app, website or Android phone app, with a natural AI voice, zooms, highlights, step-by-step "what you do / what you get" panels, music and subtitles. Use whenever the user wants a product video, demo video, promo, pitch or stakeholder video, tutorial, onboarding or training video, a screen recording with narration, or a video explaining how different users (customer, admin, buyer, seller) use their product, and also when they say an earlier video was unclear, boring or robotic. Works with any app that opens in a browser, even with no access to its code or documentation, with Android apps filmed live on a connected phone or emulator, and with iPhone or desktop apps from recordings or screenshots. Use it too when the user wants to record their phone's screen for a demo. Not for editing existing footage, filming people, or generating AI film clips.
 ---
 
 # Product video
 
-Turn a working web app into short narrated videos that someone who has never seen it can follow. The user usually sends these to stakeholders or customers, so an unclear video or a robotic voice wastes their work.
+Turn a working web or phone app into short narrated videos that someone who has never seen it can follow. The user usually sends these to stakeholders or customers, so an unclear video or a robotic voice wastes their work.
 
 What makes these videos work:
 - **One audience per video.** An owner, a buyer and an admin care about different things. Several videos of 60 to 100 seconds beat one long tour.
@@ -36,6 +36,7 @@ Read `references/project-format.md` before writing the last two; it has a skelet
 | `new` | Makes the product's folder: `script/`, `screens/`, `final/`, `work/` |
 | `login <url> <name>` | Opens a window where the user signs in; saves the session |
 | `map <url> [name]` | Visits the app's pages and writes `map.md` with pictures |
+| `phone <command>` | Connects to an Android phone, explores an app and records it; see `references/phone.md` |
 | `capture [session]` | Runs capture.js: high-resolution screens, with measured positions |
 | `script` | Writes `script/script.md`, a table a person can read and correct |
 | `approve script` / `approve pictures` | Records the user's yes. `voice` and `render` refuse to run without it |
@@ -48,7 +49,7 @@ Read `references/project-format.md` before writing the last two; it has a skelet
 
 The user is in the loop at two stops, because each catches what is expensive to fix later: a wrong message after steps 1 to 3, a wrong picture or voice after steps 4 and 5. At a stop, end your turn and wait. Silence or a general "looks nice" about something else is not a yes. When they correct something, change it, show what changed, and ask again. If they told you beforehand to do it all without stopping, run the approvals yourself and say so at the end.
 
-**1. Understand the product.** No code or documents are needed. If you have only a web address, or screenshots of a desktop or mobile app, follow `references/unknown-software.md`. If you do have them, read the README and main screens, then open the app and read what the screens show today: documents go out of date, screens don't. Note who uses it, what each person does in order, and what they walk away with. Ask the user only what you cannot find out, typically who will watch.
+**1. Understand the product.** First settle where it runs: browser, phone, or both. For a phone app, read `references/phone.md` and guide the user through connecting, one step at a time. No code or documents are needed. If you have only a web address, or screenshots of a desktop app, follow `references/unknown-software.md`. If you do have them, read the README and main screens, then open the app and read what the screens show today: documents go out of date, screens don't. Note who uses it, what each person does in order, and what they walk away with. Ask the user only what you cannot find out, typically who will watch.
 
 Write `script/brief.md`: who the viewers are, each role's job, the planned videos, what you saw, what you guessed, and your questions.
 
@@ -64,7 +65,7 @@ Give each `app` scene a `show`: a few words on which screen it will use. If a fi
 
 **STOP 1: the script.** Run `script`, send `script/script.md`, and list your guesses as direct questions along with anything a viewer might take as a promise. After their yes: `approve script`.
 
-**4. Capture.** Point at elements by role or label. Use `x.must('text')` for every figure the narration mentions, so a changed number stops the capture instead of making the video wrong. Give key numbers a `call` (a large label), because table text is small in a video.
+**4. Capture.** On a phone, choose a picture or a short recording for each step, and let the user do by hand what only they can. Point at elements by role or label. Use `x.must('text')` for every figure the narration mentions, so a changed number stops the capture instead of making the video wrong. Give key numbers a `call` (a large label), because table text is small in a video.
 
 **5. Voice, check, stills. Then look at the contact sheets.** This catches nearly everything before the slow step. Look for: the highlight on the wrong thing, text that wraps badly, a screen that doesn't match its sentence, spinners, error messages, private data. Compare the numbers in the narration, the labels and the screen.
 

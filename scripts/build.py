@@ -1,5 +1,5 @@
-"""build.py <project dir> new|login|map|capture|voice|check|stills|render|script|approve script|approve pictures [video id ...]
-"capture" takes an optional session name instead of video ids."""
+"""build.py <project dir> new|login|map|phone|capture|voice|check|stills|render|script|approve script|approve pictures [video id ...]
+"capture" takes an optional session name instead of video ids. "phone" takes check|apps|open|look|tap|type|swipe|back|record|stop|restore."""
 import hashlib, json, os, re, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -11,6 +11,8 @@ if cmd == "new":
     if not (proj / ".gitignore").exists(): (proj / ".gitignore").write_text("# screens can show private data, and work holds sign-ins\nwork/\nscreens/\n*.mp4\n", "utf8")
     sys.exit(print("Ready:", proj))
 if cmd in ("login", "map"): sys.exit(subprocess.run(["node", str(HERE / "explore.js"), cmd, str(proj), *sys.argv[3:]]).returncode)      # no project.json needed yet
+ENV = {**os.environ, "PRODUCT_VIDEO_LIB": str(HERE / "capture-lib.js"), "PRODUCT_VIDEO_HOME": str(setup.HOME), "PRODUCT_VIDEO_ADB": setup.adb() or "", "PRODUCT_VIDEO_FFMPEG": str(setup.ffmpeg() or "")}
+if cmd == "phone": sys.exit(subprocess.run(["node", str(HERE / "phone.js"), str(proj), *sys.argv[3:]], env=ENV).returncode)
 P = json.loads((proj / "project.json").read_text("utf8")); W = proj / "work"; W.mkdir(exist_ok=True); OUT = proj / ("output" if (proj / "output").exists() else "final")      # older projects used "output"
 SC = proj / "screens"; SC.mkdir(exist_ok=True)
 # Two stops for a person: the script, then the pictures with a voice sample. Any later change to either needs a new yes
@@ -32,6 +34,10 @@ def each(fn, jobs, n):
     with ThreadPoolExecutor(n) as ex: return list(ex.map(fn, jobs))
 timing = lambda v: json.loads((W / f"{v['id']}.json").read_text("utf8"))
 
+def spans(c, q):      # when each picture of a scene is on screen
+    at = [c["sent"][int(x["at"])][0] + x["at"] % 1 * (c["sent"][int(x["at"])][1] - c["sent"][int(x["at"])][0]) for x in q]
+    return list(zip([c["t0"] + .3] + [a - .25 for a in at[1:]], [a - .25 for a in at[1:]] + [c["t1"]]))
+
 def merge():
     s = {}
     for f in sorted(W.glob("shots-*.json")):
@@ -49,8 +55,13 @@ def check():
             q = s.get(c["id"], [])
             if not q or q[0]["at"] != 0: bad.append(f"{c['id']}: needs a shot at sentence 0")
             bad += [f"{c['id']}: shot at {x['at']} but only {len(c['say'])} sentences" for x in q if x["at"] >= len(c["say"])]
+            if len({json.dumps([x.get("phone"), round(x["size"][0] / x["size"][1], 2) if x.get("size") else 0]) for x in q}) > 1: bad.append(f"{c['id']}: mixes web and phone, or upright and sideways; use separate scenes")
         if not (W / f"{v['id']}.json").exists(): bad.append(f"{v['id']}: no voice yet; run voice")
         elif [c["say"] for c in timing(v)["scenes"]] != [c["say"] for c in v["scenes"]]: bad.append(f"{v['id']}: script changed since the voice was made; run voice again")
+        else:
+            for c in timing(v)["scenes"]:
+                q = [x for x in s.get(c["id"], []) if x["at"] < len(c["say"])]
+                if c["kind"] == "app" and q: bad += [f"{c['id']}: a {x['clip']['dur']:.1f} s recording has only {b - a:.1f} s to play; shorten it, or give it more sentences" for x, (a, b) in zip(q, spans(c, q)) if x.get("clip") and x["clip"]["dur"] > 1.6 * (b - a)]
     print("\n".join(bad) or "Check passed."); return not bad
 
 def voice(v): run(setup.PY, HERE / "voice.py", proj, v["id"], max(1, cores // min(len(vids), 4)))
@@ -58,9 +69,10 @@ def stills(v):
     d, s, t = timing(v), json.loads((W / "shots.json").read_text("utf8")), []
     for c in d["scenes"]:
         at = [c["sent"][int(x["at"])][0] + x["at"] % 1 * (c["sent"][int(x["at"])][1] - c["sent"][int(x["at"])][0]) for x in s.get(c["id"], [])] if c["kind"] == "app" else []
+        q = s.get(c["id"], []) if c["kind"] == "app" else []; t += [a + (b - a) * k for x, (a, b) in zip(q, spans(c, q)) if x.get("clip") for k in (.1, .4)]      # a recording also gets two pictures on the way
         t += [max(a, b - .35) for a, b in zip(at, at[1:])] + [c["t1"] - (.9 if c is d["scenes"][-1] else .5)]     # just before each change of picture
     for f in (W / "stills" / v["id"]).glob("*.jpg"): f.unlink()
-    run("node", HERE / "render.js", proj, v["id"], "stills", ",".join(f"{x:.2f}" for x in t))
+    run("node", HERE / "render.js", proj, v["id"], "stills", ",".join(f"{x:.2f}" for x in sorted(t)))
     for f in SC.glob(f"storyboard-{v['id']}-*.jpg"): f.unlink()
     ff("-framerate", 1, "-i", W / "stills" / v["id"] / "%03d.jpg", "-vf", "scale=800:-1,tile=3x4", SC / f"storyboard-{v['id']}-%d.jpg"); print("look at", *sorted(SC.glob(f"storyboard-{v['id']}-*.jpg")))
 
@@ -87,7 +99,7 @@ def mix(v):
     ok = abs(got - T) < .3 and -18.5 < lo < -14 and pk < -.5
     print(f"{'OK ' if ok else 'BAD'} {v['id']}: {got:.1f} s, planned {T:.1f}, loudness {lo} LUFS, peak {pk} dB"); return ok
 
-if cmd == "capture": sys.exit(subprocess.run(["node", str(proj / "capture.js"), *sys.argv[3:]], env={**os.environ, "PRODUCT_VIDEO_LIB": str(HERE / "capture-lib.js"), "PRODUCT_VIDEO_HOME": str(setup.HOME)}).returncode)
+if cmd == "capture": sys.exit(subprocess.run(["node", str(proj / "capture.js"), *sys.argv[3:]], env=ENV).returncode)
 elif cmd == "voice": each(voice, vids, 4)
 elif cmd == "check": sys.exit(not check())
 elif cmd == "stills":

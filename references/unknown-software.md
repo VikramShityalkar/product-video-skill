@@ -38,6 +38,6 @@ Put this in `script/brief.md`. At the script stop, show it with your guesses as 
 
 If the site blocks automated browsers, respect that: don't try to get around it. Ask the user for screenshots instead.
 
-## 6. Desktop, mobile or blocked apps
+## 6. Desktop or blocked apps
 
-Use pictures. Ask the user for full-window screenshots of each step (give them a numbered list of exactly which screens, with sample data), or take them yourself if you have a tool that can see their screen and they agree. Read each picture to find the position of the thing to highlight, then use `x.image(scene, at, 'screens/03.png', { hl: [x, y, w, h], cam: [...], click: true, call: '...' })`. Hide private data before the picture goes in, since `mask` only works on web pages. Tall phone screenshots are centred on a plain background; use `cam` to zoom to the part that matters.
+For phone apps, see `phone.md`. For the rest, use pictures. Ask the user for full-window screenshots of each step (give them a numbered list of exactly which screens, with sample data), or take them yourself if you have a tool that can see their screen and they agree. Read each picture to find the position of the thing to highlight, then use `x.image(scene, at, 'screens/03.png', { hl: [x, y, w, h], cam: [...], click: true, call: '...' })`. Hide private data before the picture goes in, since `mask` only works on web pages.
